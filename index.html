@@ -1,0 +1,151 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>أكاديمية مسلم الذكية V3</title>
+<style>
+  * { box-sizing: border-box; transition: 0.2s; }
+  body { font-family: 'Segoe UI', Tahoma, sans-serif; background: radial-gradient(circle at top, #1e1b4b, #090d16); color: #f8fafc; margin: 0; padding: 15px; display: flex; justify-content: center; min-height: 100vh; }
+  .box { background: rgba(30, 41, 59, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 20px; padding: 24px; max-width: 780px; width: 100%; box-shadow: 0 20px 40px rgba(0,0,0,0.6); }
+  h1 { text-align: center; margin: 0; font-size: 26px; background: linear-gradient(to left, #38bdf8, #818cf8, #34d399); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .sub { text-align: center; color: #94a3b8; font-size: 13px; margin: 5px 0 20px; }
+  .tabs { display: flex; gap: 8px; background: #0f172a; padding: 6px; border-radius: 14px; margin-bottom: 20px; flex-wrap: wrap; }
+  .tab { flex: 1; min-width: 130px; padding: 11px; border: none; border-radius: 10px; background: transparent; color: #94a3b8; font-weight: bold; cursor: pointer; font-size: 14px; }
+  .tab.active { background: linear-gradient(135deg, #0284c7, #4f46e5); color: #fff; box-shadow: 0 4px 12px rgba(2,132,199,0.4); }
+  .view { display: none; }
+  .view.active { display: block; }
+  label { display: block; margin: 12px 0 6px; font-size: 14px; color: #cbd5e1; font-weight: bold; }
+  select, textarea, input[type="file"] { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 15px; font-family: inherit; }
+  textarea { min-height: 110px; resize: vertical; }
+  .btn { width: 100%; padding: 14px; margin-top: 15px; border: none; border-radius: 12px; background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-size: 16px; font-weight: bold; cursor: pointer; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:disabled { background: #475569; transform: none; }
+  .res-wrap { margin-top: 18px; display: none; }
+  .res-top { display: flex; justify-content: space-between; align-items: center; background: rgba(56,189,248,0.12); padding: 8px 14px; border-radius: 10px 10px 0 0; border: 1px solid rgba(56,189,248,0.25); }
+  .res { padding: 16px; background: #0f172a; border: 1px solid rgba(56,189,248,0.25); border-top: none; border-radius: 0 0 10px 10px; line-height: 1.8; white-space: pre-wrap; font-size: 15px; }
+  .tools { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; flex-wrap: wrap; background: #0f172a; padding: 10px; border-radius: 12px; }
+  .dot { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; cursor: pointer; }
+  .tbtn { padding: 7px 12px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; color: #fff; background: #334155; font-size: 13px; }
+  .tbtn.on { background: #f59e0b; color: #000; }
+  canvas { background: #fff; border-radius: 12px; border: 2px solid #38bdf8; width: 100%; height: 380px; cursor: crosshair; touch-action: none; }
+  footer { text-align: center; margin-top: 24px; font-size: 13px; color: #38bdf8; border-top: 1px solid #334155; padding-top: 12px; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>🎓 أكاديمية مسلم الذكية</h1>
+  <div class="sub">الإصدار الاحترافي المتكامل | الحل الذكي، السبورة، والتسجيل الصوتي</div>
+  <input type="hidden" id="apiKey" value="AQ.Ab8RN6IXVu-NKUtbjfa1USTgetBTTbf849Ov1hUadGuzFcfsnQ">
+  <div class="tabs">
+    <button type="button" class="tab active" id="t-ai" onclick="go('ai')">🤖 الحل والتلخيص (نص/صورة/PDF)</button>
+    <button type="button" class="tab" id="t-board" onclick="go('board')">🎨 السبورة الذكية</button>
+    <button type="button" class="tab" id="t-voice" onclick="go('voice')">🎙️ الملاحظات الصوتية</button>
+  </div>
+  <div id="v-ai" class="view active">
+    <label>📚 اختر المادة أو المهمة:</label>
+    <select id="sub">
+      <option value="الرياضيات (بحتة وتطبيقية)">📐 الرياضيات (بحتة وتطبيقية)</option>
+      <option value="الفيزياء">⚡ الفيزياء</option>
+      <option value="الكيمياء">🧪 الكيمياء</option>
+      <option value="اللغة العربية">📖 اللغة العربية</option>
+      <option value="اللغة الإنجليزية">🇬🇧 اللغة الإنجليزية</option>
+      <option value="اللغة الأجنبية الثانية">🌍 اللغة الأجنبية الثانية</option>
+      <option value="تلخيص واستخراج أهم النقاط">📝 تلخيص ملف أو صورة واستخراج أهم النقاط</option>
+    </select>
+    <label>📎 ارفع صورة مسألة أو ملف PDF (اختياري):</label>
+    <input type="file" id="file" accept="image/*,application/pdf">
+    <label>✍️ اكتب سؤالك أو اطلب تلخيص الملف:</label>
+    <textarea id="prob" placeholder="اكتب سؤالك هنا أو ارفع ملف واضغط ابدأ الحل..."></textarea>
+    <button type="button" class="btn" id="sbtn" onclick="runAI()">🚀 ابدأ الحل أو التلخيص بالعربي</button>
+    <div class="res-wrap" id="rwrap">
+      <div class="res-top"><span>✅ الإجابة النموذجية</span><button type="button" class="tbtn" style="background:#0284c7;" onclick="cp()">📋 نسخ الإجابة</button></div>
+      <div class="res" id="res"></div>
+    </div>
+  </div>
+  <div id="v-board" class="view">
+    <div class="tools">
+      <div class="dot" style="background:#0f172a;" onclick="col('#0f172a')"></div>
+      <div class="dot" style="background:#0284c7;" onclick="col('#0284c7')"></div>
+      <div class="dot" style="background:#ef4444;" onclick="col('#ef4444')"></div>
+      <div class="dot" style="background:#10b981;" onclick="col('#10b981')"></div>
+      <input type="color" id="pcol" value="#0f172a" onchange="col(this.value)" style="width:30px;height:30px;border:none;background:none;cursor:pointer;">
+      <select id="psize" style="width:85px;padding:5px;"><option value="2">رفيع</option><option value="4" selected>متوسط</option><option value="9">عريض</option></select>
+      <button type="button" class="tbtn" id="ebtn" onclick="ers()">🧽 ممحاة</button>
+      <button type="button" class="tbtn" style="background:#dc2626;" onclick="clr()">🗑️ مسح الكل</button>
+      <button type="button" class="tbtn" style="background:#059669;" onclick="sav()">💾 حفظ كصورة</button>
+    </div>
+    <canvas id="cv"></canvas>
+  </div>
+  <div id="v-voice" class="view">
+    <button type="button" class="btn" id="rbtn" style="background:#0284c7;" onclick="rec()">🎙️ ابدأ التسجيل الصوتي الآن</button>
+    <label>📝 النص المسجل:</label>
+    <textarea id="vtxt" placeholder="كلامك هيظهر هنا مكتوب..."></textarea>
+    <button type="button" class="btn" onclick="sendV()">🚀 ابعت النص للذكاء الاصطناعي عشان يلخصه أو يحله</button>
+  </div>
+  <footer>تم التطوير والبرمجة بواسطة: مسلم © 2026 | إهداء إلى والدي العزيز ❤️</footer>
+</div>
+<script>
+window.onload = function() {
+  try { var k = localStorage.getItem('muslim_gemini_key'); if (k) document.getElementById('apiKey').value = k; } catch(e) {}
+  initB();
+};
+function go(x) {
+  document.querySelectorAll('.view').forEach(function(e){ e.classList.remove('active'); });
+  document.querySelectorAll('.tab').forEach(function(e){ e.classList.remove('active'); });
+  document.getElementById('v-'+x).classList.add('active');
+  document.getElementById('t-'+x).classList.add('active');
+  if (x === 'board') rsz();
+}
+function runAI() {
+  var k = document.getElementById('apiKey').value.trim(), s = document.getElementById('sub').value, p = document.getElementById('prob').value.trim(), f = document.getElementById('file'), w = document.getElementById('rwrap'), r = document.getElementById('res'), b = document.getElementById('sbtn');
+  if (!k) { alert("المفتاح غير محفوظ."); return; }
+  if (!p && f.files.length === 0) { alert("اكتب سؤالاً أو ارفع ملفاً."); return; }
+  b.disabled = true; b.innerText = "⏳ جاري التحليل..."; w.style.display = "block"; r.innerText = "جاري القراءة والتحليل بالعربي...";
+  var pr = "أنت مدرس خبير في الثانوية العامة المصرية. التخصص: " + s + ". المطلوب: أجب أو لخص واستخرج أهم النقاط باللغة العربية الواضحة تماماً من اليمين لليسار بدون استخدام علامة الدولار $ او النجمة * او اي رموز برمجية:\n" + (p || "لخص هذا الملف أو الصورة وحل ما بها بالتفصيل.");
+  if (f.files.length > 0) {
+    var rd = new FileReader();
+    rd.onload = function() { req(k, [{text:pr}, {inline_data:{mime_type:f.files[0].type, data:rd.result.split(',')[1]}}], b, r); };
+    rd.readAsDataURL(f.files[0]);
+  } else { req(k, [{text:pr}], b, r); }
+}
+function req(k, pts, b, r) {
+  var u = "https://" + "generativelanguage" + ".googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(k);
+  var x = new XMLHttpRequest(); x.open("POST", u, true); x.setRequestHeader("Content-Type", "application/json");
+  x.onreadystatechange = function() {
+    if (x.readyState === 4) {
+      b.disabled = false; b.innerText = "🚀 ابدأ الحل أو التلخيص بالعربي";
+      if (x.status === 200) {
+        try { r.innerText = JSON.parse(x.responseText).candidates[0].content.parts[0].text; } catch(e) { r.innerText = "خطأ في قراءة الإجابة."; }
+      } else { r.innerText = "خطأ في الاتصال (" + x.status + ")"; }
+    }
+  };
+  x.send(JSON.stringify({contents:[{parts:pts}]}));
+}
+function cp() { navigator.clipboard.writeText(document.getElementById('res').innerText); alert("تم نسخ الإجابة!"); }
+var cv, cx, dr = false, er = false, ok = false;
+function initB() {
+  cv = document.getElementById('cv'); cx = cv.getContext('2d');
+  cv.onmousedown = function(e){ dr = true; mv(e); }; cv.onmouseup = cv.onmouseleave = function(){ dr = false; cx.beginPath(); }; cv.onmousemove = mv;
+  cv.ontouchstart = function(e){ e.preventDefault(); dr = true; mv(e.touches[0]); }; cv.ontouchend = function(){ dr = false; cx.beginPath(); }; cv.ontouchmove = function(e){ e.preventDefault(); mv(e.touches[0]); };
+}
+function rsz() { var rc = cv.getBoundingClientRect(); if (rc.width > 0 && !ok) { cv.width = rc.width; cv.height = 380; cx.fillStyle = "#fff"; cx.fillRect(0,0,cv.width,cv.height); ok = true; } }
+function mv(e) { if (!dr) return; var rc = cv.getBoundingClientRect(), sz = parseInt(document.getElementById('psize').value); cx.lineWidth = er ? sz*4 : sz; cx.lineCap = 'round'; cx.strokeStyle = er ? '#fff' : document.getElementById('pcol').value; cx.lineTo(e.clientX - rc.left, e.clientY - rc.top); cx.stroke(); cx.beginPath(); cx.moveTo(e.clientX - rc.left, e.clientY - rc.top); }
+function col(c) { er = false; document.getElementById('ebtn').classList.remove('on'); document.getElementById('pcol').value = c; }
+function ers() { er = !er; document.getElementById('ebtn').classList.toggle('on', er); }
+function clr() { cx.fillStyle = "#fff"; cx.fillRect(0,0,cv.width,cv.height); }
+function sav() { var a = document.createElement('a'); a.download = 'سبورة-مسلم.png'; a.href = cv.toDataURL(); a.click(); }
+var rc, ir = false;
+function rec() {
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) { alert("استخدم جوجل كروم."); return; }
+var b = document.getElementById('rbtn');
+if (!ir) {
+rc = new SR(); rc.lang = 'ar-EG'; rc.continuous = true;
+rc.onresult = function(e) { var t = ''; for (var i = e.resultIndex; i < e.results.length; i++) t += e.results[i].transcript; document.getElementById('vtxt').value += t + ' '; };
+rc.start(); ir = true; b.innerText = "⏹️ إيقاف التسجيل"; b.style.background = "#ef4444";
+} else { rc.stop(); ir = false; b.innerText = "🎙️ ابدأ التسجيل الصوتي الآن"; b.style.background = "#0284c7"; }
+}
+function sendV() { var t = document.getElementById('vtxt').value.trim(); if (!t) return; document.getElementById('prob').value = "لخص واشرح:\n" + t; go('ai'); runAI(); }
+</script>
+</body>
+</html>
