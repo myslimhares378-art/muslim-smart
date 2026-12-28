@@ -1,13 +1,14 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>أكاديمية مسلم الذكية</title>
+<script src="https://cloudflare.com"></script>
 <style>
 *{box-sizing:border-box;transition:.2s}
 body{font-family:'Segoe UI',Tahoma,sans-serif;background:radial-gradient(circle at top,#1e1b4b,#090d16);color:#f8fafc;margin:0;padding:15px;display:flex;justify-content:center;min-height:100vh}
-.box{background:rgba(30,41,59,.85);backdrop-filter:blur(12px);border:1px solid rgba(56,189,248,.25);border-radius:20px;padding:22px;max-width:760px;width:100%;box-shadow:0 20px 40px rgba(0,0,0,.6)}
+.box{background:rgba(30,41,59,.88);backdrop-filter:blur(12px);border:1px solid rgba(56,189,248,.25);border-radius:20px;padding:22px;max-width:760px;width:100%;box-shadow:0 20px 40px rgba(0,0,0,.6)}
 h1{text-align:center;margin:0;font-size:26px;background:linear-gradient(to left,#38bdf8,#818cf8,#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .sub{text-align:center;color:#94a3b8;font-size:13px;margin:5px 0 18px}
 .tabs{display:flex;gap:8px;background:#0f172a;padding:6px;border-radius:14px;margin-bottom:18px;flex-wrap:wrap}
@@ -33,9 +34,9 @@ footer{text-align:center;margin-top:20px;font-size:13px;color:#38bdf8;border-top
 <body>
 <div class="box">
 <h1>🎓 أكاديمية مسلم الذكية</h1>
-<div class="sub">الحل الذكي، السبورة التفاعلية، والملاحظات الصوتية (بدون مفتاح)</div>
+<div class="sub">الإصدار النهائي المتكامل | الحل الذكي، قراءة الصور وPDF، والسبورة التفاعلية</div>
 <div class="tabs">
-<button type="button" class="tab active" id="t-ai" onclick="go('ai')">🤖 الحل والتلخيص الذكي</button>
+<button type="button" class="tab active" id="t-ai" onclick="go('ai')">🤖 الحل والتلخيص (نص/صورة/PDF)</button>
 <button type="button" class="tab" id="t-board" onclick="go('board')">🎨 السبورة الذكية</button>
 <button type="button" class="tab" id="t-voice" onclick="go('voice')">🎙️ الملاحظات الصوتية</button>
 </div>
@@ -48,12 +49,12 @@ footer{text-align:center;margin-top:20px;font-size:13px;color:#38bdf8;border-top
 <option value="اللغة العربية">📖 اللغة العربية</option>
 <option value="اللغة الإنجليزية">🇬🇧 اللغة الإنجليزية</option>
 <option value="اللغة الأجنبية الثانية">🌍 اللغة الأجنبية الثانية</option>
-<option value="تلخيص واستخراج أهم النقاط">📝 تلخيص نص واستخراج أهم النقاط</option>
+<option value="تلخيص واستخراج أهم النقاط">📝 تلخيص ملف PDF أو صورة واستخراج أهم النقاط</option>
 </select>
-<label>📎 ارفع صورة مسألة أو صفحة كتاب (اختياري):</label>
-<input type="file" id="file" accept="image/*">
-<label>✍️ اكتب سؤالك أو النص المراد تلخيصه:</label>
-<textarea id="prob" placeholder="اكتب المسألة أو السؤال هنا..."></textarea>
+<label>📎 ارفع صورة مسألة أو ملف PDF (اختياري):</label>
+<input type="file" id="file" accept="image/*,application/pdf">
+<label>✍️ اكتب سؤالك أو اطلب تلخيص الملف:</label>
+<textarea id="prob" placeholder="اكتب المسألة أو السؤال هنا، أو ارفع صورة / PDF واضغط ابدأ الحل..."></textarea>
 <button type="button" class="btn" id="sbtn" onclick="runAI()">🚀 ابدأ الحل أو التلخيص بالعربي</button>
 <div class="res-wrap" id="rwrap">
 <div class="res-top"><span>✅ الإجابة النموذجية</span><button type="button" class="tbtn" style="background:#0284c7;" onclick="cp()">📋 نسخ</button></div>
@@ -83,20 +84,27 @@ footer{text-align:center;margin-top:20px;font-size:13px;color:#38bdf8;border-top
 <footer>تم التطوير والبرمجة بواسطة: مسلم © 2026 | إهداء إلى والدي العزيز ❤️</footer>
 </div>
 <script>
+if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cloudflare.com';
 window.onload=function(){initB()};
 function go(x){document.querySelectorAll('.view,.tab').forEach(function(e){e.classList.remove('active')});document.getElementById('v-'+x).classList.add('active');document.getElementById('t-'+x).classList.add('active');if(x==='board')rsz()}
-function runAI(){
+function shrink(file,cb){var r=new FileReader();r.onload=function(e){var i=new Image();i.onload=function(){var c=document.createElement('canvas'),m=600,w=i.width,h=i.height;if(w>m||h>m){if(w>h){h=Math.round(h*m/w);w=m}else{w=Math.round(w*m/h);h=m}}c.width=w;c.height=h;c.getContext('2d').drawImage(i,0,0,w,h);cb(c.toDataURL('image/jpeg',0.5))};i.src=e.target.result};r.readAsDataURL(file)}
+async function readPDF(file){var buf=await file.arrayBuffer();var pdf=await pdfjsLib.getDocument({data:buf}).promise;var txt='';for(var i=1;i<=Math.min(pdf.numPages,10);i++){var pg=await pdf.getPage(i);var ct=await pg.getTextContent();txt+=ct.items.map(function(s){return s.str}).join(' ')+'\n'}return txt.slice(0,6000)}
+async function runAI(){
 var s=document.getElementById('sub').value,p=document.getElementById('prob').value.trim(),f=document.getElementById('file'),w=document.getElementById('rwrap'),r=document.getElementById('res'),b=document.getElementById('sbtn');
-if(!p&&f.files.length===0){alert("اكتب سؤالاً أو ارفع صورة أولاً.");return}
-b.disabled=true;b.innerText="⏳ جاري الحل...";w.style.display="block";r.innerText="جاري التفكير وكتابة الحل بالعربي...";
+if(!p&&f.files.length===0){alert("اكتب سؤالاً أو ارفع صورة / PDF أولاً.");return}
+b.disabled=true;b.innerText="⏳ جاري القراءة والحل...";w.style.display="block";r.innerText="جاري تحليل البيانات وكتابة الإجابة باللغة العربية...";
 var sys="أنت مدرس خبير في الثانوية العامة المصرية لمادة "+s+". أجب باللغة العربية البسيطة والواضحة تماماً من اليمين لليسار بدون استخدام علامة الدولار $ أو النجمة * أو أي رموز برمجية.";
-var c=[{type:"text",text:p||"اقرأ هذه الصورة وحل المسألة أو لخص ما فيها بالتفصيل."}];
-if(f.files.length>0){var rd=new FileReader();rd.onload=function(){c.push({type:"image_url",image_url:{url:rd.result}});sendF(sys,c,b,r)};rd.readAsDataURL(f.files[0])}else{sendF(sys,c,b,r)}
+if(f.files.length>0){
+var fl=f.files[0];
+if(fl.type==='application/pdf'){
+try{var ptxt=await readPDF(fl);sendF(sys,[{type:"text",text:(p||"لخص هذا الملف واستخرج أهم النقاط والقوانين بالتفصيل:")+"\n\nمحتوى الملف:\n"+ptxt}],b,r,1)}catch(e){b.disabled=false;b.innerText="🚀 ابدأ الحل أو التلخيص بالعربي";r.innerText="تعذر قراءة ملف PDF، تأكد أنه غير محمي بكلمة مرور."}
+}else{shrink(fl,function(u){sendF(sys,[{type:"text",text:p||"اقرأ هذه الصورة وحل المسألة أو لخص ما فيها بالتفصيل."},{type:"image_url",image_url:{url:u}}],b,r,1)})}
+}else{sendF(sys,[{type:"text",text:p}],b,r,1)}
 }
-function sendF(sys,c,b,r){
+function sendF(sys,c,b,r,t){
 var u=["https://","text.pollinations",".ai/openai"].join("");
 var x=new XMLHttpRequest();x.open("POST",u,true);x.setRequestHeader("Content-Type","application/json");
-x.onreadystatechange=function(){if(x.readyState===4){b.disabled=false;b.innerText="🚀 ابدأ الحل أو التلخيص بالعربي";if(x.status===200){try{r.innerText=JSON.parse(x.responseText).choices[0].message.content}catch(e){r.innerText=x.responseText}}else{r.innerText="حدث ضغط مؤقت ("+x.status+")، اضغط حل مرة أخرى."}}};
+x.onreadystatechange=function(){if(x.readyState===4){if(x.status===200){b.disabled=false;b.innerText="🚀 ابدأ الحل أو التلخيص بالعربي";try{r.innerText=JSON.parse(x.responseText).choices[0].message.content}catch(e){r.innerText=x.responseText}}else if(t<2){setTimeout(function(){sendF(sys,c,b,r,2)},1500)}else{b.disabled=false;b.innerText="🚀 ابدأ الحل أو التلخيص بالعربي";r.innerText="السيرفر مشغول لحظياً، جرب الضغط مرة أخرى."}}};
 x.send(JSON.stringify({model:"openai",messages:[{role:"system",content:sys},{role:"user",content:c}]}))
 }
 function cp(){navigator.clipboard.writeText(document.getElementById('res').innerText);alert("تم النسخ!")}
